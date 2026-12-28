@@ -3,8 +3,6 @@ const $=id=>document.getElementById(id), key="deutsch-uebung-sieben-v1", default
 const clean=x=>String(x??"").trim(), valid=r=>r&&typeof r==="object"&&clean(r.de)&&clean(r.ru);
 const normalize=(r,i)=>({id:clean(r.id)||"extra-"+Date.now()+"-"+i,de:clean(r.de).slice(0,250),ru:clean(r.ru).slice(0,350),say:clean(r.say||r.de).slice(0,500),example:clean(r.example).slice(0,400),topic:clean(r.topic)||"Дополнительные слова"});
 let saved={};try{saved=JSON.parse(localStorage.getItem(key)||"{}")||{}}catch{}
-// Праздничная запись имеет отдельный плеер; настройку звука сохраняем вместе с прежним прогрессом.
-let celebrateMuted=!!saved.celebrateMuted, victoryAudio=null;
 let custom=Array.isArray(saved.custom)?saved.custom.filter(valid).map(normalize):[], stats=saved.stats&&typeof saved.stats==="object"?saved.stats:{}, xp=Math.max(0,Number(saved.xp)||0);
 let learned=new Set(Array.isArray(saved.learned)?saved.learned:[]);for(const [id,s] of Object.entries(stats))if(s?.de>0&&s?.ru>0)learned.add(id);
 const unique=a=>[...new Map(a.map(r=>[r.id,r])).values()], shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -13,7 +11,7 @@ let voiceOn=false, autoOn=false, engine=null, epoch=0, player=null, resolveClip=
 const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 const byId=id=>all.find(r=>r.id===id), row=()=>byId(round?.queue?.[0]), selected=()=>all.slice(Number(group)*6,Number(group)*6+6);
 const mastery=id=>stats[id]?.de>0&&stats[id]?.ru>0&&!stats[id]?.errors;
-function persist(){try{localStorage.setItem(key,JSON.stringify({custom,stats,xp,celebrateMuted,learned:[...learned],speed:$("speed").value,pause:$("pause").value,group,mode,round,finished,suspended,lastTest,voiceDe:$("voiceDe").value,voiceRu:$("voiceRu").value}))}catch{$("micStatus").textContent="Браузер не сохраняет прогресс. Экспортируй JSON."}}
+function persist(){try{localStorage.setItem(key,JSON.stringify({custom,stats,xp,learned:[...learned],speed:$("speed").value,pause:$("pause").value,group,mode,round,finished,suspended,lastTest,voiceDe:$("voiceDe").value,voiceRu:$("voiceRu").value}))}catch{$("micStatus").textContent="Браузер не сохраняет прогресс. Экспортируй JSON."}}
 function rebuild(){all=unique(defaults.filter(valid).map(normalize).concat(custom));let n=Math.ceil(all.length/6);if(Number(group)>=n)group="0";$("group").replaceChildren();for(let i=0;i<n;i++){let o=document.createElement("option");o.value=String(i);o.textContent=(i<7?"Основные":"Дополн.")+" · "+(i+1)+" · "+(i*6+1)+"–"+Math.min(i*6+6,all.length);$("group").appendChild(o)}$("group").value=group;$("total").textContent=all.length+" слов";showStats();renderList();sync();}
 function isActive(){return !!round&&round.queue.length>0}
 function isReady(){return selected().length>0&&selected().every(r=>learned.has(r.id))}
@@ -69,40 +67,7 @@ const answer=testDirection()==="ru"?"de":"ru";let hits=options.filter(x=>results
 timer=setTimeout(listenSpeech,350)}
 async function readChoices(){let list=choicesFor(),lang=testDirection()==="ru"?"de":"ru";if(!list.length)return;await playSequence(list.map(r=>[r,lang]));}
 
-// Завершаем раунд и показываем награду только после правильной проверки всего блока.
-function showComplete(){
- const points=round?.total*10||0, won=mode!=="learn"&&points>0&&round.done.length===round.total;
- finished=true;round=null;
- // До праздника отключаем прочие источники речи и автопрослушивание.
- if(won){voiceOn=false;autoOn=false;stopMedia()}
- persist();render();
- if(won){showVictory(points);return}
- // Изучение слов остаётся без награды, голосовые команды работают как прежде.
- if(voiceOn){$("micStatus").textContent="Готово! Скажи «проверка», «следующий блок» или «повтори».";timer=setTimeout(listenSpeech,250)}
-}
-// Останавливаем отдельную запись победы при закрытии окна или выключении звука.
-function stopVictorySound(){if(victoryAudio){victoryAudio.pause();victoryAudio=null}}
-// Воспроизводим оригинальную запись из урока 8 без перекодирования.
-function playVictory(){
- stopVictorySound();if(celebrateMuted)return;
- victoryAudio=new Audio("victory.mp3");victoryAudio.volume=.65;
- // Блокировка автоматического запуска аудио не мешает результату теста.
- victoryAudio.play().catch(()=>{});
-}
-// Обновляем кнопку и доступное состояние звука.
-function rewardSoundState(){
- $("rewardMute").textContent=celebrateMuted?"🔇 Звук выключен":"🔊 Звук включён";
- $("rewardMute").setAttribute("aria-pressed",String(celebrateMuted));
-}
-// Открываем модальное окно поверх того же учебного блока, не меняя его размеров.
-function showVictory(points){
- $("rewardPoints").textContent="+"+points+" очков · блок пройден";
- rewardSoundState();
- if(!$("victory").open)$("victory").showModal();
- playVictory();
-}
-// Закрываем награду и немедленно прекращаем её звук.
-function closeVictory(){stopVictorySound();if($("victory").open)$("victory").close()}
+function showComplete(){finished=true;round=null;persist();render();if(voiceOn){$("micStatus").textContent="Готово! Скажи «проверка», «следующий блок» или «повтори».";timer=setTimeout(listenSpeech,250)}}
 function begin(){if(isActive())return;
 let set=mode==="errors"?selected().filter(r=>stats[r.id]?.errors>0):selected();if(set.length===0){feedback="В этом блоке пока нет ошибок.";render();return}
 round={version:3,group,mode,queue:(mode==="learn"?set:shuffle(set)).map(r=>r.id),done:[],total:set.length,dir:chooseDir()};finished=false;answerShown=false;judged=false;lastTranscript="";feedback="";persist();render();playCurrent()}
@@ -132,14 +97,6 @@ const sound=document.createElement("button");sound.className="choice-sound";soun
 if(!judged){$("again").hidden=false;$("again").textContent="Не знаю · повторить";$("again").onclick=()=>judgeChoice(null);$("readChoices").hidden=false}else{$("next").hidden=false;$("next").textContent="Дальше →";$("readChoices").hidden=true}
 persist();}
 
-// Крестик, кнопка «Продолжить», Escape и щелчок по фону закрывают награду.
-$("rewardClose").onclick=closeVictory;
-$("rewardContinue").onclick=closeVictory;
-$("victory").addEventListener("close",stopVictorySound);
-$("victory").addEventListener("cancel",e=>{e.preventDefault();closeVictory()});
-$("victory").addEventListener("click",e=>{if(e.target===$("victory"))closeVictory()});
-// Переключатель сохраняется при перезагрузке; включение повторяет короткую реплику.
-$("rewardMute").onclick=()=>{celebrateMuted=!celebrateMuted;persist();rewardSoundState();if(celebrateMuted)stopVictorySound();else playVictory()};
 $("learnNav").onclick=()=>switchRound(group,"learn",false);$("testNav").onclick=()=>switchRound(group,lastTest,true);$("dictNav").onclick=()=>setView("dictionary");
 $("group").onchange=()=>switchRound($("group").value,mode,mode!=="learn");$("mode").onchange=()=>chooseMode($("mode").value);
 $("readChoices").onclick=readChoices;
@@ -158,5 +115,5 @@ function fillVoices(){for(const [id,lang,wanted] of [["voiceDe","de",saved.voice
 for(const v of (window.speechSynthesis?.getVoices()||[]).filter(v=>v.lang.toLowerCase().startsWith(lang))){let o=document.createElement("option");o.value=v.voiceURI;o.textContent=v.name;el.append(o)}el.value=[...el.options].some(o=>o.value===prev)?prev:"recorded";if(prev==="recorded"||prev==="male"||prev==="browser"||el.value===prev)el.dataset.initialized="1"}}
 fillVoices();window.speechSynthesis?.addEventListener("voiceschanged",fillVoices);$("voiceDe").onchange=persist;$("voiceRu").onchange=persist;
 group=/^\d+$/.test(saved.group)?saved.group:"0";all=unique(defaults.filter(valid).map(normalize).concat(custom));mode=canonical(saved.mode);if(validRound(saved.round)){round=saved.round;group=String(round.group);mode=canonical(round.mode);if(mode!=="learn")lastTest=mode;round.mode=mode;answerShown=typeof round.pending==="boolean";judged=answerShown;delete round.revealed;feedback=judged?(round.pending?"✓ Верно!":"Запомним правильный ответ и повторим."):""}else{round=null;finished=!!saved.finished}
-rebuild();render();window.addEventListener("pagehide",()=>{persist();stopMedia();stopVictorySound()});
+rebuild();render();window.addEventListener("pagehide",()=>{persist();stopMedia()});
 })();
