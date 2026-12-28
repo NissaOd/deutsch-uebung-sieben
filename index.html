@@ -1,49 +1,282 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#090b10"><title>Übung sieben · Голосовое обучение</title><link rel="stylesheet" href="style.css?v=5"></head>
-<body><main>
-<header><div class="brand"><div class="eyebrow">DEUTSCH · WORTSCHATZ</div><h1>Übung sieben</h1><p>Урок 7 · слушай, повторяй, говори</p></div><div class="stats"><span id="total"></span><span id="learnedCount"></span><span id="mastered"></span><span id="xp"></span></div></header>
-<nav aria-label="Разделы"><button id="learnNav" class="selected">🎧 1. Учим слова</button><button id="testNav">🎙 2. Проверяем</button><button id="dictNav">📖 Словарь</button></nav>
-<section id="training">
-<aside class="sidebar">
- <div class="setup"><label>Блок слов<select id="group"></select></label><label>Режим<select id="mode"><option value="learn">Учить с переводом</option><option value="de">Выбор перевода</option><option value="ru">Выбор немецкого слова</option><option value="mix">Перемешать</option><option value="hear">На слух · выбор</option><option value="errors">Мои ошибки</option></select></label>
- <div class="sound"><label>Скорость<select id="speed"><option value=".65">Очень медленно</option><option value=".8" selected>Медленно</option><option value="1">Обычная</option></select></label><label>Повтор<select id="pause"><option value="2">2 секунды</option><option value="4" selected>4 секунды</option><option value="6">6 секунд</option></select></label></div>
- <div class="voices"><label>Немецкий голос<select id="voiceDe"></select></label><label>Русский голос<select id="voiceRu"></select></label></div><div id="roundLock" class="muted"></div></div>
- <div id="blockList" class="block-list"><h3>Слова этого блока</h3><div id="blockWords"></div></div>
-</aside>
-<div class="work"><div class="voicebar"> <button id="handsfree" class="primary">🎙 Включить голос</button><button id="auto" class="ghost">▶ Автопрослушивание</button>
- <div id="micStatus" class="muted" role="status">Голос включается только по кнопке. Браузер может обрабатывать речь онлайн.</div>
-</div>
-<div class="progress-label"><span id="roundStatus"></span><span id="streak"></span></div><div class="progress"><div id="bar"></div></div>
-<article class="card" id="card" aria-live="polite">
-<div class="card-top"><span id="topic" class="eyebrow"></span><span id="stageBadge" class="badge"></span></div>
-<div id="instruction" class="instruction"></div><div id="question" class="word"></div><div id="translation" class="translation"></div>
-<div id="speakButtons" class="row"><button id="speak" class="primary">🔊 Прослушать</button><button id="repeat" class="ghost">↻ Повтори</button></div>
-<div id="options" class="options"></div>
-<div id="feedback" aria-live="polite"></div><div id="transcript" class="muted"></div>
-<div id="actions" class="row"><button id="start" class="primary">Начать изучение</button><button id="readChoices" class="ghost" hidden>🔊 Варианты</button><button id="show" class="ghost" hidden>Показать ответ</button><button id="again" class="ghost" hidden>Ещё учу</button><button id="next" class="primary" hidden>Дальше →</button><button id="check" class="primary" hidden>Проверить эти слова →</button><button id="advanceGroup" class="ghost" hidden>Следующий блок →</button></div>
-<div id="exampleBox" hidden><div id="example" lang="de"></div><button id="speakExample" class="ghost">🔊 Пример</button></div>
-</article><div id="hint" class="hint">Учи или проверяй в любом порядке. В тесте всегда есть варианты; ошибки повторяются.</div></div>
-</section>
-<section id="dictionary" hidden>
-<h2>Словарь · 95 слов и выражений</h2><p>Слушай переводы и слова, добавляй новые только когда понадобится.</p><details class="manage"><summary>Добавить слова и сохранить проект</summary>
-<form id="addForm" class="add-form"><label>Немецкое слово<input id="newDe" lang="de" required maxlength="250"></label><label>Русский перевод<input id="newRu" required maxlength="350"></label><label>Пример (необязательно)<input id="newExample" lang="de" maxlength="400"></label><label>Тема<input id="newTopic" value="Дополнительные слова"></label><button class="primary" type="submit">+ Добавить слово</button></form>
-<div class="export"><p>Скачай резервную копию для переноса прогресса. Для GitHub экспортируй words.js.</p><div class="row"><button id="exportWords">Скачать words.js</button><button id="exportJSON">Скачать JSON</button><label class="file-button">Импорт JSON<input type="file" id="importJSON" accept=".json,application/json"></label></div></div></details>
-<p id="dictStatus" role="status" class="muted"></p><input id="filter" type="search" placeholder="Поиск по словам (необязательно)" aria-label="Поиск слов"><div id="wordList"></div>
-</section><footer>42 основных + 53 дополнительных. <a href="https://www.telc.net/fileadmin/user_upload/Downloads_Verlag/Einfach_gut/Wortschatzlisten/Einfach_gut_B1.2_Wortschatzliste_Russisch.pdf">Источник дополнительной лексики TELC</a>.</footer>
-</main>
-<!-- Награда за успешную проверку блока; исходная анимация и голос из урока 8. -->
-<dialog id="victory" aria-labelledby="rewardTitle" aria-describedby="rewardPoints">
- <button id="rewardClose" class="reward-close" aria-label="Закрыть награду">×</button>
- <div class="reward-medal">БЛОК ЗАХВАЧЕН!</div>
- <h2 id="rewardTitle">Босс! Эти немецкие слова сдались!</h2>
- <picture>
-  <!-- При уменьшении движения используем оригинальный статичный кадр. -->
-  <source srcset="gretchin-still.png" media="(prefers-reduced-motion: reduce)">
-  <img id="rewardGrot" class="grot" src="gretchin.webp" alt="Маленький Мек танцует от радости">
- </picture>
- <div class="reward-waaagh">ВАААГХ!</div>
- <p id="rewardPoints"></p>
- <div class="row"><button id="rewardContinue" class="primary">Продолжить</button><button id="rewardMute" class="ghost" aria-pressed="false">🔊 Звук включён</button></div>
-</dialog>
-<script src="words.js"></script><script src="audio-de.js"></script><script src="audio-ru.js"></script><script src="audio-examples.js"></script><script src="audio-male.js?v=4"></script><script src="app.js?v=5"></script></body></html>
+<html lang="ru">
+  <head>
+    <!-- Кодировка, мобильный экран и тёмная тема браузера. -->
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#110d13" />
+    <title>Beim Arzt · Немецкий у врача</title>
+    <link rel="stylesheet" href="css/style.css?v=3" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="img/icon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <main>
+      <!-- Название и профиль хранятся только в браузере пользователя. -->
+      <header class="top">
+        <div>
+          <div class="eyebrow">Deutsch · A1 / A2</div>
+          <h1>Beim Arzt</h1>
+          <p>Немецкий у врача</p>
+        </div>
+        <button
+          id="profileButton"
+          class="secondary"
+          hidden
+          aria-label="Выбрать профиль"
+        >
+          👤 <span id="profileName">Профиль</span>
+        </button>
+      </header>
 
+      <!-- Первый экран: достаточно написать имя, никакой регистрации. -->
+      <section id="welcome" class="welcome card">
+        <div class="welcome-icon" aria-hidden="true">❀</div>
+        <h2>Добро пожаловать!</h2>
+        <p class="lead">Учимся спокойно. Четыре слова за раз.</p>
+        <div id="profiles" class="profiles"></div>
+        <form id="newProfileForm">
+          <label for="newName">Твоё имя или псевдоним</label>
+          <input
+            id="newName"
+            type="text"
+            maxlength="40"
+            autocomplete="given-name"
+            placeholder="Например, Анна"
+          />
+          <button type="submit" class="primary wide">Начать игру</button>
+        </form>
+        <p class="small">
+          Без почты, пароля и регистрации. Игра сама запоминает прогресс на этом
+          устройстве.
+        </p>
+      </section>
+
+      <!-- Основная игра: слова, фразы и быстрый справочник. -->
+      <section id="game" hidden>
+        <div class="summary" id="studySummary" hidden aria-label="Прогресс">
+          <span id="wordsStat">Слова 0/248</span>
+          <span id="phrasesStat">Фразы 0/160</span>
+          <span id="flowersStat">🌸 0</span>
+        </div>
+        <!-- Меню: большой экран выбора четырёх самостоятельных частей. -->
+        <section id="chapterMenu" class="chapters" hidden>
+          <div class="chapter-intro">
+            <h2 id="chapterGreeting">Выбери раздел</h2>
+            <p>Учимся спокойно. Четыре карточки за раз.</p>
+          </div>
+          <div id="chapterList" class="chapter-list"></div>
+          <div class="chapter-links">
+            <button id="menuReference" class="secondary">📖 Справочник у врача</button>
+            <button id="menuSettings" class="secondary">⚙ Настройки</button>
+          </div>
+        </section>
+        <nav id="studyNav" class="tabs" aria-label="Разделы" hidden>
+          <button id="menuTab">← Все разделы</button>
+          <button id="referenceTab">📖 Справочник</button>
+        </nav>
+
+        <section id="training">
+          <div class="toolbar">
+            <button id="learnTab" class="selected">🎧 Учим</button>
+            <button id="quizTab">✓ Проверяем</button>
+            <button
+              id="settingsButton"
+              class="secondary"
+              aria-label="Настройки"
+            >
+              ⚙ Настройки
+            </button>
+          </div>
+          <button
+            id="chooseBlock"
+            class="block-select"
+            aria-label="Выбрать тему"
+          >
+            <span id="blockTitle"></span><span aria-hidden="true">⌄</span>
+          </button>
+          <div class="progress-label">
+            <span id="stepText"></span><span id="blockNumber"></span>
+          </div>
+          <div
+            class="progress-track"
+            role="progressbar"
+            aria-valuemin="0"
+            aria-valuemax="4"
+            aria-valuenow="0"
+            id="progressBar"
+          >
+            <div id="progressFill"></div>
+          </div>
+
+          <!-- Карточка обучения. На экране сразу одно слово или фраза. -->
+          <article class="card lesson" id="learnCard">
+            <p class="instruction">Послушай и повтори</p>
+            <div id="learnGerman" class="german" lang="de"></div>
+            <div id="learnPron" class="pron"></div>
+            <div id="learnRussian" class="russian"></div>
+            <div class="lesson-buttons">
+              <button id="listenGerman" class="primary">🔊 Немецкий</button>
+              <button id="listenRussian" class="secondary">🔊 Перевод</button>
+            </div>
+            <button id="listenBoth" class="secondary wide">
+              🔁 Послушать и повторить
+            </button>
+            <div class="actions">
+              <button id="repeatLearn" class="secondary">Ещё раз</button>
+              <button id="nextLearn" class="primary">Дальше →</button>
+            </div>
+            <button id="autoLearn" class="text-btn">
+              ▶ Автопрослушивание
+            </button>
+            <button id="learnToQuiz" class="text-btn">Сразу к проверке</button>
+          </article>
+
+          <!-- Тест: всегда 4 варианта (один правильный). Поля для ввода нет. -->
+          <article class="card lesson" id="quizCard" hidden>
+            <p id="quizInstruction" class="instruction">Как переводится?</p>
+            <div id="quizQuestion" class="german"></div>
+            <div id="quizPron" class="pron"></div>
+            <button id="quizSpeak" class="secondary">
+              🔊 Прослушать вопрос
+            </button>
+            <div id="choices" class="choices"></div>
+            <div id="feedback" role="status" class="feedback" hidden></div>
+            <button id="nextQuiz" class="primary wide" hidden>
+              Повторим дальше →
+            </button>
+            <button id="unknown" class="text-btn">Пока не знаю</button>
+          </article>
+
+          <!-- Завершение блока предлагает один очевидный следующий шаг. -->
+          <article class="card lesson finish" id="finishCard" hidden>
+            <div class="finish-icon" aria-hidden="true">❀</div>
+            <h2 id="finishTitle"></h2>
+            <p id="finishText"></p>
+            <button id="finishPrimary" class="primary wide"></button>
+            <button id="finishSecondary" class="secondary wide">
+              Повторить блок
+            </button>
+          </article>
+          <p id="audioStatus" class="small" role="status"></p>
+        </section>
+
+        <!-- Справочник можно открыть прямо в кабинете врача, без теста. -->
+        <section id="reference" class="card" hidden>
+          <h2>Найти слова у врача</h2>
+          <p class="small">
+            Введи русское или немецкое слово. Можно сразу показать фразу врачу.
+          </p>
+          <label for="search">Поиск</label>
+          <input id="search" type="search" placeholder="Например: поясница" />
+          <div class="toolbar">
+            <button id="referenceWords" class="selected">Слова</button>
+            <button id="referencePhrases">Фразы</button>
+          </div>
+          <label for="referenceGroup">Тема</label>
+          <select id="referenceGroup"></select>
+          <div id="referenceList"></div>
+        </section>
+
+        <footer class="footer">
+          Прогресс сохраняется автоматически. Русское чтение приблизительное:
+          лучше слушать немецкую запись. Это языковой тренажёр, не медицинская
+          консультация.
+        </footer>
+      </section>
+    </main>
+
+    <!-- Крупный список тематических блоков, а не запутанное меню. -->
+    <dialog id="blocksDialog">
+      <div class="dialog-top">
+        <h2>Выбрать тему</h2>
+        <button class="close" id="closeBlocks" aria-label="Закрыть">×</button>
+      </div>
+      <p class="small">В каждой теме ровно четыре карточки.</p>
+      <div id="blockList" class="block-list"></div>
+    </dialog>
+
+    <!-- Редкие настройки и резервная копия спрятаны с главного экрана. -->
+    <dialog id="settingsDialog">
+      <div class="dialog-top">
+        <h2>Настройки</h2>
+        <button class="close" id="closeSettings" aria-label="Закрыть">×</button>
+      </div>
+      <label for="voiceDe">Немецкий голос</label>
+      <select id="voiceDe">
+        <option value="F">Катя · женский</option>
+        <option value="M">Штефан · мужской</option>
+      </select>
+      <button id="previewDe" class="secondary wide" type="button">🔊 Прослушать немецкий голос</button>
+      <label for="voiceRu">Русский голос</label>
+      <select id="voiceRu">
+        <option value="F">Ирина · женский</option>
+        <option value="M">Павел · мужской</option>
+      </select>
+      <button id="previewRu" class="secondary wide" type="button">🔊 Прослушать русский голос</button>
+      <p id="voiceNotice" class="small" role="status">Google появится в списке, если браузер его предоставляет.</p>
+      <label for="speed">Скорость немецкой речи</label>
+      <select id="speed">
+        <option value=".65">Очень медленно</option>
+        <option value=".8" selected>Медленно</option>
+        <option value="1">Обычная</option>
+      </select>
+      <label for="direction">Направление проверки</label>
+      <select id="direction">
+        <option value="de">Немецкий → русский</option>
+        <option value="ru">Русский → немецкий</option>
+      </select>
+      <label for="fontSize">Размер текста</label>
+      <select id="fontSize">
+        <option value="normal">Крупный</option>
+        <option value="large">Очень крупный</option>
+      </select>
+      <label class="check-row"
+        ><input id="soundPraise" type="checkbox" /> Озвучивать похвалу</label
+      >
+      <p class="small">
+        Имя и прогресс хранятся локально. При очистке данных сайта можно
+        потерять прогресс.
+      </p>
+      <button id="exportProgress" class="secondary wide">
+        Сохранить резервную копию
+      </button>
+      <label class="file-label"
+        >Восстановить из копии<input
+          id="importProgress"
+          type="file"
+          accept=".json,application/json"
+      /></label>
+      <p id="backupStatus" role="status" class="small"></p>
+      <button id="profileSwitch" class="secondary wide">
+        Выбрать другой профиль
+      </button>
+    </dialog>
+
+    <!-- Цветок действительно распускается на видео-иллюстрации за каждый правильный ответ. -->
+    <dialog id="rewardDialog" class="reward" aria-labelledby="praiseTitle">
+      <button
+        id="rewardClose"
+        class="close reward-close"
+        aria-label="Закрыть и продолжить"
+      >
+        ×
+      </button>
+      <p class="reward-label">🌸 Правильно!</p>
+      <h2 id="praiseTitle">Умничка!</h2>
+      <img
+        id="rewardImage"
+        class="reward-image"
+        alt="Распускающийся цветок"
+        width="256"
+        height="256"
+      />
+      <p id="rewardAnswer" class="reward-answer"></p>
+      <button id="rewardNext" class="primary wide">Продолжить →</button>
+    </dialog>
+
+    <script src="js/words.js"></script>
+    <script src="js/voices.js?v=1"></script>
+    <script src="js/app.js?v=4"></script>
+  </body>
+</html>
