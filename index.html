@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0e1728"><title>Übung sieben · Голосовое обучение</title><link rel="stylesheet" href="style.css?v=4"></head>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#090b10"><title>Übung sieben · Голосовое обучение</title><link rel="stylesheet" href="style.css?v=5"></head>
 <body><main>
 <header><div class="brand"><div class="eyebrow">DEUTSCH · WORTSCHATZ</div><h1>Übung sieben</h1><p>Урок 7 · слушай, повторяй, говори</p></div><div class="stats"><span id="total"></span><span id="learnedCount"></span><span id="mastered"></span><span id="xp"></span></div></header>
 <nav aria-label="Разделы"><button id="learnNav" class="selected">🎧 1. Учим слова</button><button id="testNav">🎙 2. Проверяем</button><button id="dictNav">📖 Словарь</button></nav>
@@ -30,5 +30,20 @@
 <div class="export"><p>Скачай резервную копию для переноса прогресса. Для GitHub экспортируй words.js.</p><div class="row"><button id="exportWords">Скачать words.js</button><button id="exportJSON">Скачать JSON</button><label class="file-button">Импорт JSON<input type="file" id="importJSON" accept=".json,application/json"></label></div></div></details>
 <p id="dictStatus" role="status" class="muted"></p><input id="filter" type="search" placeholder="Поиск по словам (необязательно)" aria-label="Поиск слов"><div id="wordList"></div>
 </section><footer>42 основных + 53 дополнительных. <a href="https://www.telc.net/fileadmin/user_upload/Downloads_Verlag/Einfach_gut/Wortschatzlisten/Einfach_gut_B1.2_Wortschatzliste_Russisch.pdf">Источник дополнительной лексики TELC</a>.</footer>
-</main><script src="words.js"></script><script src="audio-de.js"></script><script src="audio-ru.js"></script><script src="audio-examples.js"></script><script src="audio-male.js?v=4"></script><script src="app.js?v=4"></script></body></html>
+</main>
+<!-- Награда за успешную проверку блока; исходная анимация и голос из урока 8. -->
+<dialog id="victory" aria-labelledby="rewardTitle" aria-describedby="rewardPoints">
+ <button id="rewardClose" class="reward-close" aria-label="Закрыть награду">×</button>
+ <div class="reward-medal">БЛОК ЗАХВАЧЕН!</div>
+ <h2 id="rewardTitle">Босс! Эти немецкие слова сдались!</h2>
+ <picture>
+  <!-- При уменьшении движения используем оригинальный статичный кадр. -->
+  <source srcset="gretchin-still.png" media="(prefers-reduced-motion: reduce)">
+  <img id="rewardGrot" class="grot" src="gretchin.webp" alt="Маленький Мек танцует от радости">
+ </picture>
+ <div class="reward-waaagh">ВАААГХ!</div>
+ <p id="rewardPoints"></p>
+ <div class="row"><button id="rewardContinue" class="primary">Продолжить</button><button id="rewardMute" class="ghost" aria-pressed="false">🔊 Звук включён</button></div>
+</dialog>
+<script src="words.js"></script><script src="audio-de.js"></script><script src="audio-ru.js"></script><script src="audio-examples.js"></script><script src="audio-male.js?v=4"></script><script src="app.js?v=5"></script></body></html>
 

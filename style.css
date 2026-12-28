@@ -17,3 +17,30 @@
 
 @media(min-width:900px) and (max-height:800px){main{padding-bottom:3px}footer{margin-top:3px;font-size:10px}.testing .choice,.testing .choice-sound{min-height:40px}.testing .options{gap:5px}.testing .row{gap:5px}.testing #actions{margin-top:5px}.hint{margin:5px 4px;line-height:1.2}}
 @media(max-width:899px){main:has(.testing) header{padding:7px 10px}main:has(.testing) header p{display:none}main:has(.testing) h1{font-size:23px;margin:2px 0}main:has(.testing) .stats{margin-top:4px}main:has(.testing) nav{margin:6px 0}main:has(.testing) .voicebar{margin-bottom:5px}main:has(.testing) .voicebar button{min-height:37px;padding:5px}main:has(.testing) .voicebar #micStatus{font-size:10px}.testing{margin-top:6px;padding:9px 10px}.testing .options{gap:4px;margin:5px 0}.testing .choice,.testing .choice-sound{min-height:40px;padding:6px 8px}.testing .instruction{margin-top:5px}.testing .word{margin:5px 0}.testing .translation.test-prompt{margin:2px 0 5px}.testing #speakButtons button{min-height:36px;font-size:13px}.testing #actions{margin-top:5px}.testing #actions button{min-height:36px}.testing .voicebar{gap:4px}.hint{font-size:12px}}
+
+/* Орочья победа в синей палитре урока 7. Стили ограничены модальным окном. */
+#victory{box-sizing:border-box;width:min(420px,calc(100vw - 30px));max-height:calc(100vh - 26px);background:var(--panel);color:var(--ink);border:1px solid var(--border);border-radius:20px;text-align:center;padding:24px 19px 17px;overflow:auto;box-shadow:0 12px 50px #000b}
+#victory::backdrop{background:#000c}
+/* Крестик не перекрывает текст заголовка; регулируется отдельно от учебных кнопок. */
+#victory .reward-close{position:absolute;top:8px;right:9px;font-size:26px;line-height:1;width:36px;height:36px;min-height:36px;padding:0;border-radius:50%}
+#victory .reward-medal{color:var(--blue);font-weight:800;font-size:12px;letter-spacing:.13em}
+#victory h2{font-size:23px;margin:9px 10px 6px;line-height:1.2}
+/* Исходный танцующий Мек; на мобильных ширина ограничена. */
+#victory .grot{display:block;width:min(230px,60vw);height:auto;margin:8px auto;border-radius:16px;background:var(--bg);object-fit:contain}
+#victory .reward-waaagh{font-size:28px;letter-spacing:.09em;font-weight:900;color:var(--blue);line-height:1.15}
+#rewardPoints{font-size:15px;color:var(--muted);margin:7px 0 12px;font-weight:700}
+#victory .row button{min-width:0;font-size:14px}
+
+/* Чёрно-синий вариант темы: меняем исключительно цвета, не расположение и размеры. */
+:root{--bg:#090b10;--panel:#11151d;--card:#151b25;--ink:#edf4ff;--muted:#a9bacd;--border:#2e425d;--accent:#245baf;--blue:#93c4ff}
+.stats span,.badge{background:#1b2635;border-color:#344b67}
+.badge{color:var(--blue)}
+button,select,input{background:#171f2c}
+button:hover:not(:disabled){background:#243148}
+button.primary,.selected{background:var(--accent);border-color:#5489d0}
+button.primary:hover:not(:disabled){background:#306dc3}
+.block-row{border-top-color:#283448}
+.progress{background:#1b283b}
+.progress>div{background:#6ea8ed}
+#exampleBox{border-top-color:#2e425d}
+#victory{background:var(--panel)}
